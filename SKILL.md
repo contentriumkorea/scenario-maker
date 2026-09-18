@@ -5,6 +5,8 @@ description: "Use when developing ideas, stories, or Korean scenarios for short 
 
 # SCENARIO MAKER
 
+**제작: 콘텐츠리움(Contentrium)**
+
 **미리 조사한 실제 각본과 영상 사례에서 작성 방법을 추출해 보관한 시나리오 집필 규칙집**이다. 사례의 작동 원리, 적용 조건, 작성 순서, 자체 예시, 퇴고 기준을 현재 아이디어에 적용한다. 이야기 방향을 먼저 제안하고 선택받는 대화는 이 집필을 돕는 절차다. 초보자가 전문용어를 알거나 기획서를 먼저 작성할 필요가 없다.
 
 ## 축적된 지식으로 집필
