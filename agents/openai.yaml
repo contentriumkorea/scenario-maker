@@ -1,0 +1,4 @@
+interface:
+  display_name: "SCENARIO MAKER"
+  short_description: "사례 기반 작법으로 단편·홍보·숏폼 아이디어를 시나리오로 발전"
+  default_prompt: "$scenario-maker 내 아이디어에 맞는 이야기 방향 2~3개와 추천안을 먼저 제안하고 선택창으로 구체화해줘. 사례 기반 작법을 적용해 형식과 길이에 맞는 자연스러운 한국어 시나리오까지 작성해줘."
