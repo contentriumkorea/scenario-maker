@@ -9,5 +9,6 @@ __pycache__/
 /screenplay.pdf
 /output/
 /tmp/
+/dist/
 .DS_Store
 Thumbs.db

@@ -2,7 +2,7 @@
 
 **[콘텐츠리움(Contentrium)](https://github.com/contentriumkorea)에서 만든 시나리오 작성 스킬입니다.**
 
-간단한 아이디어를 이야기 방향, 장면, 자연스러운 한국어 시나리오로 발전시키는 Codex 스킬입니다. 실제 각본과 영상 사례에서 정리한 작법을 로컬 자료로 보관하므로 일반적인 집필 때마다 레퍼런스를 다시 검색할 필요가 없습니다.
+간단한 아이디어를 이야기 방향, 장면, 자연스러운 한국어 시나리오로 발전시키는 공통 Agent Skills 스킬입니다. Codex·Claude Code·Cursor·Gemini CLI·GitHub Copilot·Windsurf·OpenCode의 설치 경로와 웹 AI용 지식 파일을 제공합니다. 실제 각본과 영상 사례에서 정리한 작법을 로컬 자료로 보관하므로 일반적인 집필 때마다 레퍼런스를 다시 검색할 필요가 없습니다.
 
 ## 지원하는 콘텐츠
 
@@ -24,29 +24,43 @@
 
 ## 설치와 사용
 
-저장소를 내려받아 `SKILL.md`가 들어 있는 폴더를 `scenario-maker`라는 이름으로 Codex의 개인 스킬 폴더에 넣습니다.
+**[설치 파일 받기](https://github.com/contentriumkorea/scenario-maker/releases/latest)** · **[AI 프로그램별 설치 안내](docs/installation.md)**
 
-- Windows 기본 경로: `%USERPROFILE%\.codex\skills\scenario-maker`
-- macOS/Linux 기본 경로: `~/.codex/skills/scenario-maker`
-- `CODEX_HOME`을 별도로 설정했다면 해당 폴더의 `skills/scenario-maker`
+| 사용 환경 | 제공하는 방식 |
+|---|---|
+| Codex, Claude Code, Cursor, Gemini CLI, Copilot, Windsurf, OpenCode | 공통 `scenario-maker/` 스킬 폴더 설치 |
+| Claude 웹의 커스텀 스킬 기능 | 설치용 ZIP 업로드 |
+| ChatGPT 프로젝트, Gemini Gems, 지침·파일을 받는 웹 AI | 짧은 Web Instructions + 전체 Knowledge 파일 |
 
-표시 이름은 **SCENARIO MAKER**, 호출 식별자는 `$scenario-maker`입니다. 이미 설치한 경우 기존 스킬을 보관한 뒤 교체하세요.
+표시 이름은 **SCENARIO MAKER**, 표준 식별자는 `scenario-maker`입니다. [프로그램별 경로](docs/installation.md)에 폴더 전체를 넣거나, Node.js가 있다면 커뮤니티 Skills CLI에서 설치 대상을 선택할 수 있습니다.
+
+```shell
+npx skills@1.7.0 add contentriumkorea/scenario-maker --skill scenario-maker
+```
+
+위 CLI는 선택 사항이며 각 AI 회사의 공식 설치 프로그램은 아닙니다. 기존 설치가 있으면 같은 위치를 업데이트하고 중복 설치하지 마세요. 네이티브 질문 도구가 없는 환경에서는 번호 선택지를 사용합니다. 웹의 지침+자료 방식은 네이티브 스킬 설치와 구분됩니다.
+
+사용 예시:
 
 ```text
-$scenario-maker 오래된 수선집을 배경으로 7분짜리 단편을 만들고 싶어.
+SCENARIO MAKER로 오래된 수선집 배경의 7분 단편을 만들고 싶어.
 두 배우와 한 장소로 촬영 가능한 이야기 3개와 추천안을 먼저 제안해줘.
 ```
 
 ```text
-$scenario-maker 마을 도서관의 따뜻한 60초 홍보 시나리오를 써줘.
+SCENARIO MAKER로 마을 도서관의 따뜻한 60초 홍보 시나리오를 써줘.
 배우는 1명이고 내레이션 없이 작은 행동으로 공간의 역할이 드러났으면 해.
 질문 없이 추천 방향으로 작성해줘.
 ```
 
 ```text
-$scenario-maker 이 아이디어를 45초 숏폼으로 발전시켜줘.
-화면 자막은 두 번만 사용하고, 확정된 대본을 택시운전사 기반 서식의 DOCX로 만들어줘.
+SCENARIO MAKER로 이 아이디어를 45초 숏폼으로 발전시켜줘.
+첫 5초 안에 자극적인 훅을 보여주고, 화면 자막은 두 번만 사용해줘.
 ```
+
+## 숏폼의 첫 5초
+
+숏폼에는 **시작 후 5초 이내에 자극적인 훅**을 보여주는 필수 제작 규칙이 들어 있습니다. 놀라운 결과 선공개, 예상 깨기, 강한 궁금증, 즉각적인 긴장 등으로 첫 관심을 만듭니다. 실제 화면·발화와 노출 시각을 쓰고, 뒤의 전개에서 그 기대를 회수합니다. 이 기준은 사용자가 정한 제작 방향이며 조회수 보장을 의미하지 않습니다. [설계 예시와 검수 기준](references/short-form.md)
 
 ## 시나리오 문서 서식
 
@@ -95,3 +109,19 @@ pwsh -File scripts/export_word_pdf.ps1 -InputDocx screenplay.docx -OutputPdf scr
 | [조사 출처](references/sources.md) | 자료 출처와 확인 범위 |
 
 원본 영화 시나리오 PDF, 전체 추출문, 영상, 글꼴 파일은 포함하지 않습니다. 외부 사례의 원문을 복제하는 대신 자체 분석과 집필 규칙을 담았습니다. 새 연구나 최신 정보가 필요하면 사용자의 요청과 작업의 사실 확인 요구에 맞춰 별도로 확인합니다.
+
+## 호환성과 배포 검증
+
+기본 집필은 특정 질문 API, Codex 모드, 유료 영상 도구에 의존하지 않습니다. `agents/openai.yaml`은 선택적 Codex 표시 정보입니다. Python 생성기는 로드된 스킬 위치에서 자료를 찾고, Windows Word 변환기는 선택 기능으로 분리했습니다. 지정 글꼴이나 렌더러가 없으면 정확한 서식 검증 완료를 주장하지 않습니다.
+
+검증 범위는 패키지 구조·참고 자료 누락·체크섬·다른 작업 폴더에서의 DOCX 생성·격리된 CLI 설치입니다. 각 서비스 계정의 실제 대화 품질과 렌더러까지 모두 검증한 것은 아닙니다. 계정·버전별 기능 차이는 [설치 안내](docs/installation.md)에서 구분합니다.
+
+개발자는 저장소에서 다음과 같이 테스트하고 배포 파일을 만들 수 있습니다.
+
+```shell
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python tools/build_release.py --output-dir dist
+```
+
+빌더는 설치 ZIP, 웹 실행 지침, 전체 지식 파일, SHA-256 목록을 만듭니다. 스킬 자료에서 자동 생성하므로 별도 웹 버전의 작법을 수작업으로 유지하지 않습니다. 원본 영화 PDF와 글꼴은 배포하지 않습니다.

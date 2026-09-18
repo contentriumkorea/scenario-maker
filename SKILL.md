@@ -1,6 +1,8 @@
 ---
 name: scenario-maker
-description: "Use when developing ideas, stories, or Korean scenarios for short films (5–10 minutes), promotional videos (30–120 seconds), or short-form videos (30–60 seconds), including concept choices, dialogue, revisions, and screenplay document formatting. Not for video generation or model prompts."
+description: "Develop Korean stories and screenplays for 5–10 min films, 30–120 sec promos, and 30–60 sec shorts: brainstorm, draft, revise, and format documents. Not video generation."
+metadata:
+  author: "Contentrium"
 ---
 
 # SCENARIO MAKER
@@ -8,6 +10,12 @@ description: "Use when developing ideas, stories, or Korean scenarios for short 
 **제작: 콘텐츠리움(Contentrium)**
 
 **미리 조사한 실제 각본과 영상 사례에서 작성 방법을 추출해 보관한 시나리오 집필 규칙집**이다. 사례의 작동 원리, 적용 조건, 작성 순서, 자체 예시, 퇴고 기준을 현재 아이디어에 적용한다. 이야기 방향을 먼저 제안하고 선택받는 대화는 이 집필을 돕는 절차다. 초보자가 전문용어를 알거나 기획서를 먼저 작성할 필요가 없다.
+
+## 여러 AI 도구에서 사용
+
+Agent Skills의 `SKILL.md`를 읽는 도구에서 공통 지침을 사용한다. `agents/openai.yaml`은 Codex용 선택적 표시 정보이며 집필의 필수 요소가 아니다. 실행 환경에 맞게 [환경별 동작](references/host-environment.md)을 적용한다. 특정 앱의 질문 도구·모드·로컬 경로가 있다고 가정하지 않는다.
+
+파일 경로는 **현재 작업 폴더가 아니라 로드된 SKILL.md의 위치**를 기준으로 찾는다. 명령을 실행할 때 입력·출력·스크립트 경로를 실제 환경의 절대경로로 해석한다. 웹 지식 파일로 사용하는 경우 `File: 경로` 표제의 섹션이 가상 파일이다. 참고 자료를 읽을 수 없으면 읽은 척하지 않는다.
 
 ## 축적된 지식으로 집필
 
@@ -39,6 +47,8 @@ description: "Use when developing ideas, stories, or Korean scenarios for short 
 
 길이가 겹치므로 길이만으로 모드를 정하지 않는다. 제품·기관·행동에 대한 설득이 중심이면 홍보, 피드에서 소비하는 한 가지 경험이면 숏폼, 인물·관계·상황을 따라가는 영화이면 단편이다. 세로 홍보영상은 홍보 모드에 숏폼의 화면·도입 규칙만 보완한다. 사용자가 명시한 형식·길이·양식이 우선이다.
 
+**숏폼은 시작 후 5초 이내에 자극적인 훅이 실제로 등장해야 한다.** 0–5초 구간에 강한 궁금증·놀라움·긴장을 만드는 화면이나 정확한 발화를 작성한다. ‘강한 훅’이라는 메모만 적지 않는다. 이 시간 기준은 사용자가 정한 제작 규칙이며 모든 영상의 보편적 성공 법칙이라는 뜻은 아니다. [구체적인 설계와 검수](references/short-form.md)를 따른다.
+
 ## 읽을 자료
 
 - 항상: [집필 원칙](references/craft-rules.md), [한국어 문장 기준](references/korean-style.md).
@@ -68,7 +78,7 @@ description: "Use when developing ideas, stories, or Korean scenarios for short 
 
 1. **현재 요청을 정리한다.** 형식, 길이, 소재, 대상, 원하는 감정/행동, 톤, 필수 문구, 제외 요소, 배우·장소·예산 제약, 사실과 가정을 구분한다. 이미 받은 답을 다시 묻지 않는다.
 2. **모델이 먼저 생각해 제안한다.** 막연한 아이디어에는 실제 이야기로 이어질 수 있는 2–3개의 안을 만든다. 각 안에 주체·사건/전개·결말의 성격·톤을 담는다. 추천안을 첫 번째에 놓고 이유를 한두 문장으로 설명한다. 단순히 ‘감동/유머/반전’이라는 이름만 나열하지 않는다.
-3. **추천안과 선택지가 질문의 기본이다.** 현재 노출된 도구와 스키마를 확인해 네이티브 선택 도구를 사용한다. `request_user_input_async`가 제공되면 질문 `title`과 구체적인 `options`를 전달한다. 첫 옵션에 `(추천)`을 표시한다. Plan 모드에서만 제공되는 `request_user_input`이 적합하면 그것을 쓴다. 도구가 없다면 번호가 붙은 선택지로 같은 결정을 받는다. 없는 도구를 호출한 척하지 않는다. 자유입력은 안을 섞거나 조건·정확한 문구를 보완할 수 있게 열어 둔다. 빈 질문만 던져 기획 책임을 사용자에게 넘기지 않는다.
+3. **추천안과 선택지가 질문의 기본이다.** 현재 호스트에 실제 제공되는 선택 도구와 인수 형식을 확인해 사용한다. 첫 옵션에 `(추천)`을 표시한다. 네이티브 선택 도구가 없으면 채팅에 번호가 붙은 구체적인 안을 제시하고 번호로 선택받는다. 없는 선택창을 띄운 척하지 않는다. 자유입력은 안을 섞거나 조건·정확한 문구를 보완하는 수단이다. 빈 질문만 던져 기획 책임을 사용자에게 넘기지 않는다. 도구별 예외는 [환경별 동작](references/host-environment.md)을 따른다.
 4. **선택을 반영한다.** 선택창의 기본 선택은 제출된 답이 아니다. 아직 답이 없으면 선택에 의존하는 대본을 확정하지 않는다. 제출된 방향을 유지하고, 정말 필요한 후속 결정만 또 선택지로 제안한다. 사용자가 ‘알아서’, ‘질문 없이’, ‘바로 작성’을 요청했거나 구체적인 방향을 이미 확정했다면 추천 경로와 짧은 가정을 밝히고 집필한다.
 5. **이야기를 설계한다.** [스토리 발전 절차](references/story-development.md)에 따라 소재를 구체적 상황, 전개, 장면, 대본으로 발전시킨다. 주된 구조 하나를 선택하고, 인과/관계/감각의 진행과 결말을 정한다. 인물극은 목표·대가·선택, 설명/시연은 질문·과정·확인, 관찰극은 반복·차이·시간의 흐름을 중심에 둔다. [각본 사례](references/screenplay-cases.md) 또는 [영상 사례](references/video-cases.md)에서 맞는 작법 1–2개를 읽고 현재 소재로 재구성한다. 이론 이름만 붙이고 실제 장면은 평범한 설명으로 채우지 않는다.
 6. **완성 대본을 쓴다.** 로그라인이나 장면 제목만으로 끝내지 않는다. 화면에 나타나는 행동, 실제 대사/내레이션, 필요한 소리·자막을 끝까지 작성한다. 세 모드의 읽는 시나리오는 위 원본형 서식을 공유한다. 홍보·숏폼의 AV 시간표는 제작 부속 자료로 작성하거나 내부 검토에 사용한다. 사용자가 구성표만 요청하면 표를 주 결과물로 만든다. 조사 설명과 분석용 메모를 대본 안에 섞지 않는다.
