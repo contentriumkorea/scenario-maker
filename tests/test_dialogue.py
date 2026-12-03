@@ -25,26 +25,29 @@ class DialogueTests(unittest.TestCase):
    self.assertEqual(len(ps),4)
    tabs=[]
    for p in ps:
-    self.assertTrue(p.text.startswith('\t'))
+    self.assertFalse(p.text.startswith('\t'))
+    self.assertIn('\t\t',p.text)
     self.assertEqual(p.text.count('\t'),2)
     self.assertIsNone(p._p.find('./'+qn('w:pPr')+'/'+qn('w:ind')))
     self.assertIsNone(p.style.element.find('./'+qn('w:pPr')+'/'+qn('w:ind')))
     self.assertEqual(p.paragraph_format.space_before.pt,0)
     tabs.append([t.position.pt for t in p.style.paragraph_format.tab_stops])
    self.assertTrue(all(t==tabs[0] for t in tabs))
-   self.assertGreater(tabs[0][1],100)
+   self.assertEqual(tabs[0],[])
    for i,p in enumerate(doc.paragraphs):
-    if p.text.startswith('\t지우\t시험') or p.text=='지우가 카메라를 내린다.':
+    if p.text.startswith('지우\t\t시험') or p.text=='지우가 카메라를 내린다.':
      self.assertEqual(doc.paragraphs[i-1].text,'')
    self.assertFalse(next(r for r in ps[-1].runs if '(' in r.text).bold)
- def test_obsolete_indent_and_overwide_label(self):
+ def test_obsolete_indent_and_control_characters(self):
   import copy
-  for field,value in [('indent_pt',120),('speaker','가'*60),('speaker','가\t나')]:
+  for field,value in [('indent_pt',120),('speaker','가\t나')]:
    data=copy.deepcopy(DATA);data['blocks'][2][field]=value
    with tempfile.TemporaryDirectory() as d,self.assertRaises(ValueError):b.build(data,Path(d)/'test.docx')
- def test_profile_tabs(self):
+ def test_long_name_does_not_add_tab_positions(self):
+  import copy
+  data=copy.deepcopy(DATA);data['blocks'][2]['speaker']='가'*40
   with tempfile.TemporaryDirectory() as d:
-   cfg=json.loads(b.PROFILE.read_text(encoding='utf-8'));cfg['document']['dialogue_name_tab_pt']=30;cfg['document']['dialogue_speech_tab_pt']=220
-   profile=Path(d)/'profile.json';profile.write_text(json.dumps(cfg),encoding='utf-8')
-   out=Path(d)/'test.docx';b.build(DATA,out,profile)
-   self.assertEqual([t.position.pt for t in Document(out).styles['Taxi Dialogue'].paragraph_format.tab_stops],[30,220])
+   out=Path(d)/'test.docx';b.build(data,out)
+   doc=Document(out)
+   self.assertEqual(list(doc.styles['Taxi Dialogue'].paragraph_format.tab_stops),[])
+   self.assertIn('가'*40,'\n'.join(p.text for p in doc.paragraphs))
