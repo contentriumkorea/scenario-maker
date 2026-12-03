@@ -194,13 +194,10 @@ def validate(data):
                 raise ValueError("dialogue requires speaker")
             if "parts" in block and any(p.get("kind", "speech") not in {"speech", "direction"} for p in block["parts"]):
                 raise ValueError("Dialogue parts must be speech or direction")
-            if block.get("indent_pt", 80) not in (80, 120):
-                raise ValueError("Supported dialogue indents are 80 or 120 points")
-            # Conservative preflight. Exact font advances are checked after rendering.
-            estimate = sum(10 if unicodedata.east_asian_width(ch) in {"W", "F"} else 6
-                           for ch in block["speaker"])
-            if estimate >= block.get("indent_pt", 80) - 4:
-                raise ValueError("Speaker label is too wide: shorten it or explicitly use indent_pt=120")
+            if any(ch in block["speaker"] for ch in "\t\n\r"):
+                raise ValueError("Speaker must be one line without tabs")
+            if "indent_pt" in block:
+                raise ValueError("indent_pt is obsolete; use document dialogue tab settings")
             if "parts" not in block and re.search(r"[()]", block.get("text", "")):
                 raise ValueError("Dialogue with parentheticals must use separate speech/direction parts")
         if kind == "scene":
@@ -241,10 +238,16 @@ def build(data, output, profile=PROFILE, replace=False):
     normal.space_after = Pt(0)
     normal.line_spacing = Pt(c["body_line_pt"])
     paragraph_style(doc, "Taxi Action", c)
-    dialogue_style = paragraph_style(doc, "Taxi Dialogue", c, bold=True)
-    dialogue_style.paragraph_format.left_indent = Pt(c["dialogue_indent_pt"])
-    dialogue_style.paragraph_format.first_line_indent = Pt(-c["dialogue_indent_pt"])
-    dialogue_style.paragraph_format.tab_stops.add_tab_stop(Pt(c["dialogue_indent_pt"]))
+    dialogue_style = paragraph_style(doc, "Taxi Dialogue", c, bold=True, align=WD_ALIGN_PARAGRAPH.LEFT)
+    name_tab = c["dialogue_name_tab_pt"]
+    widest = max((sum(10 if unicodedata.east_asian_width(ch) in {"W", "F"} else 8
+                     for ch in b["speaker"]) for b in data["blocks"] if b["type"] == "dialogue"), default=0)
+    speech_tab = max(c["dialogue_speech_tab_pt"], name_tab + widest + 12)
+    width = c["page_width_pt"] - c["left_margin_pt"] - c["right_margin_pt"]
+    if not 0 < name_tab < speech_tab <= width - 100:
+        raise ValueError("Speaker/tab positions leave too little speech width; adapt the profile explicitly")
+    for pos in (name_tab, speech_tab):
+        dialogue_style.paragraph_format.tab_stops.add_tab_stop(Pt(pos))
     scene = paragraph_style(doc, "Taxi Scene", c, size=c["scene_pt"], bold=True, underline=True,
                             align=WD_ALIGN_PARAGRAPH.LEFT, leading=c["scene_line_pt"])
     scene.paragraph_format.keep_with_next = True
@@ -288,23 +291,22 @@ def build(data, output, profile=PROFILE, replace=False):
             continue
         styles = {"scene": "Taxi Scene", "action": "Taxi Action", "dialogue": "Taxi Dialogue",
                   "subscene": "Taxi Subscene", "caption": "Taxi Caption", "title_card": "Taxi Title Card", "end": "Taxi End"}
-        p = doc.add_paragraph(style=styles[kind])
-        if kind == "caption" and block.get("emphasis", "strong") == "plain":
-            p.style = "Taxi Caption Plain"
         gap = block.get("gap_before_pt")
         if gap is None:
             gap = 0 if previous is None or previous == "scene" or (previous == "dialogue" and kind == "dialogue") else c["block_gap_pt"]
+        dialogue_boundary = kind == "dialogue" or previous == "dialogue"
+        if dialogue_boundary and gap:
+            blank = doc.add_paragraph(style="Taxi Action")
+            blank.paragraph_format.line_spacing = Pt(gap)
+            gap = 0
+        p = doc.add_paragraph(style=styles[kind])
+        if kind == "caption" and block.get("emphasis", "strong") == "plain":
+            p.style = "Taxi Caption Plain"
         p.paragraph_format.space_before = Pt(gap)
         if kind == "scene":
             put_text(p, f'{block["number"]}. {block["location"]} / {block["time"]}', bold=True, underline=True)
         elif kind == "dialogue":
-            indent = block.get("indent_pt", c["dialogue_indent_pt"])
-            p.paragraph_format.left_indent = Pt(indent)
-            p.paragraph_format.first_line_indent = Pt(-indent)
-            p.paragraph_format.tab_stops.clear_all()
-            if indent != c["dialogue_indent_pt"]:
-                p.paragraph_format.tab_stops.add_tab_stop(Pt(c["dialogue_indent_pt"]), WD_TAB_ALIGNMENT.CLEAR)
-            p.paragraph_format.tab_stops.add_tab_stop(Pt(indent))
+            p.add_run("\t").bold = True
             put_text(p, block["speaker"], bold=True)
             p.add_run("\t").bold = True
             put_parts(p, block, dialogue=True, spacing=c["space_expansion_pt"])

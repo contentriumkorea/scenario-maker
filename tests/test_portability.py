@@ -85,7 +85,8 @@ class PortabilityTests(unittest.TestCase):
             xml = doc.read('word/document.xml').decode('utf-8')
             self.assertIn('남',xml)
             self.assertIn('w:pgNumType',xml)
-            self.assertIn('w:hanging="1600"',xml)
+            self.assertNotIn('w:hanging=',xml)
+            self.assertIn('<w:tab/>',xml)
 
 
 if __name__ == '__main__':

@@ -6,7 +6,10 @@
     "edition_on_cover": "Ver 2.0",
     "pages": 78,
     "body_pages": 77,
-    "measured_page_pt": [595, 841],
+    "measured_page_pt": [
+      595,
+      841
+    ],
     "body_font_pdf": "HCRBatang",
     "dialogue_font_pdf": "HCRBatang-Bold",
     "body_size_measured_pt": 9.949,
@@ -39,20 +42,28 @@
     "body_line_pt": 16,
     "scene_line_pt": 17.6,
     "block_gap_pt": 16,
-    "dialogue_indent_pt": 80,
-    "dialogue_exception_indent_pt": 120,
     "space_expansion_pt": 2,
     "cover_title_pt": 32,
     "cover_title_space_expansion_pt": -1.05,
     "cover_title_font": "HYGungSo-Bold",
     "cover_title_font_east_asia": "HY궁서B",
     "cover_title_is_substitute": true,
-    "cover_row_heights_pt": [23, 224, 54, 283, 30, 25, 16],
+    "cover_row_heights_pt": [
+      23,
+      224,
+      54,
+      283,
+      30,
+      25,
+      16
+    ],
     "cover_label_pt": 14,
     "cover_version_pt": 8,
     "cover_english_title_pt": 10,
     "cover_producer_pt": 16,
     "cover_credit_pt": 12,
-    "cover_rights_pt": 7
+    "cover_rights_pt": 7,
+    "dialogue_name_tab_pt": 20,
+    "dialogue_speech_tab_pt": 100
   }
 }
