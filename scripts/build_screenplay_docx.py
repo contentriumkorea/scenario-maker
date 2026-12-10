@@ -189,6 +189,8 @@ def validate(data):
         if kind not in TYPES:
             raise ValueError("Unknown block type: " + str(kind))
         if kind == "dialogue":
+            if type(block.get("tab_count", 2)) is not int or block.get("tab_count", 2) not in (1, 2):
+                raise ValueError("tab_count must be 1 or 2")
             if not block.get("speaker"):
                 raise ValueError("dialogue requires speaker")
             if "parts" in block and any(p.get("kind", "speech") not in {"speech", "direction"} for p in block["parts"]):
@@ -275,6 +277,8 @@ def build(data, output, profile=PROFILE, replace=False):
     for block in data["blocks"]:
         kind = block["type"]
         if kind == "page_break":
+            if previous == "dialogue":
+                doc.add_paragraph(style="Taxi Action")
             p = doc.add_paragraph()
             p.add_run().add_break(WD_BREAK.PAGE)
             previous = None
@@ -283,9 +287,11 @@ def build(data, output, profile=PROFILE, replace=False):
                   "subscene": "Taxi Subscene", "caption": "Taxi Caption", "title_card": "Taxi Title Card", "end": "Taxi End"}
         gap = block.get("gap_before_pt")
         if gap is None:
-            gap = 0 if previous is None or previous == "scene" or (previous == "dialogue" and kind == "dialogue") else c["block_gap_pt"]
+            gap = 0 if previous == "dialogue" and kind == "dialogue" else (c["block_gap_pt"] if kind == "dialogue" or previous == "dialogue" else (0 if previous is None or previous == "scene" else c["block_gap_pt"]))
         dialogue_boundary = kind == "dialogue" or previous == "dialogue"
         if dialogue_boundary and gap:
+            if previous == "scene":
+                doc.paragraphs[-1].paragraph_format.space_after = Pt(0)
             blank = doc.add_paragraph(style="Taxi Action")
             blank.paragraph_format.line_spacing = Pt(gap)
             gap = 0
@@ -297,7 +303,7 @@ def build(data, output, profile=PROFILE, replace=False):
             put_text(p, f'{block["number"]}. {block["location"]} / {block["time"]}', bold=True, underline=True)
         elif kind == "dialogue":
             put_text(p, block["speaker"], bold=True)
-            p.add_run("\t\t").bold = True
+            p.add_run("\t" * block.get("tab_count", 2)).bold = True
             put_parts(p, block, dialogue=True, spacing=c["space_expansion_pt"])
         elif kind == "subscene":
             put_text(p, "- " + block["text"], bold=True)
@@ -309,6 +315,8 @@ def build(data, output, profile=PROFILE, replace=False):
         else:
             put_parts(p, block, spacing=c["space_expansion_pt"])
         previous = kind
+    if previous == "dialogue":
+        doc.add_paragraph(style="Taxi Action")
     output.parent.mkdir(parents=True, exist_ok=True)
     doc.save(output)
     return {"output": str(output.resolve()), "blocks": len(data["blocks"]),

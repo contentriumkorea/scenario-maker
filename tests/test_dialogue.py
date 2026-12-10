@@ -51,3 +51,37 @@ class DialogueTests(unittest.TestCase):
    doc=Document(out)
    self.assertEqual(list(doc.styles['Taxi Dialogue'].paragraph_format.tab_stops),[])
    self.assertIn('가'*40,'\n'.join(p.text for p in doc.paragraphs))
+
+ def test_blank_paragraph_only_around_dialogue_group(self):
+  cases=[DATA,{'title':'시험','include_cover':False,'blocks':[DATA['blocks'][2]]},
+         {'title':'시험','include_cover':False,'blocks':[DATA['blocks'][0],DATA['blocks'][2],{'type':'page_break'},DATA['blocks'][3]]}]
+  for data in cases:
+   with tempfile.TemporaryDirectory() as d:
+    out=Path(d)/'test.docx';b.build(data,out);ps=Document(out).paragraphs
+    for i,p in enumerate(ps):
+     if p.style.name=='Taxi Dialogue':
+      self.assertGreater(i,0);self.assertLess(i,len(ps)-1)
+      if ps[i-1].style.name!='Taxi Dialogue':self.assertEqual(ps[i-1].text,'')
+      if ps[i+1].style.name!='Taxi Dialogue':self.assertEqual(ps[i+1].text,'')
+      if i+2<len(ps):
+       self.assertFalse(ps[i+1].text=='' and ps[i+2].style.name=='Taxi Dialogue')
+
+ def test_single_tab_exception(self):
+  import copy
+  data=copy.deepcopy(DATA);data['blocks'][4]['tab_count']=1
+  with tempfile.TemporaryDirectory() as d:
+   out=Path(d)/'test.docx';b.build(data,out)
+   ps=[p for p in Document(out).paragraphs if p.style.name=='Taxi Dialogue']
+   self.assertEqual([p.text.count('\t') for p in ps],[2,2,1,2])
+
+ def test_optional_action_prefix_preserves_runs_without_extra_space(self):
+  data={'title':'시험','include_cover':False,'blocks':[
+   {'type':'dialogue','speaker':'민서','parts':[{'kind':'direction','text':'(한숨을 쉬며 말한다)'},{'kind':'speech','text':'안녕…'}]},
+   {'type':'dialogue','speaker':'준호','text':'왔어?'}]}
+  with tempfile.TemporaryDirectory() as d:
+   out=Path(d)/'test.docx';b.build(data,out)
+   ps=[p for p in Document(out).paragraphs if p.style.name=='Taxi Dialogue']
+   self.assertEqual(ps[0].text,'민서\t\t(한숨을 쉬며 말한다)안녕…')
+   self.assertFalse(next(r for r in ps[0].runs if '(' in r.text).bold)
+   self.assertTrue(next(r for r in ps[0].runs if '안녕' in r.text).bold)
+   self.assertEqual(ps[1].text,'준호\t\t왔어?')
