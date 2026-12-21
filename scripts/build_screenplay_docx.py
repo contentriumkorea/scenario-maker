@@ -274,6 +274,7 @@ def build(data, output, profile=PROFILE, replace=False):
     set_section(body_section, c)
     add_footer(body_section, c)
     previous = None
+    last_content = None
     for block in data["blocks"]:
         kind = block["type"]
         if kind == "page_break":
@@ -282,7 +283,10 @@ def build(data, output, profile=PROFILE, replace=False):
             p = doc.add_paragraph()
             p.add_run().add_break(WD_BREAK.PAGE)
             previous = None
+            last_content = None
             continue
+        if kind == "end" and last_content is not None:
+            last_content.paragraph_format.keep_with_next = True
         styles = {"scene": "Taxi Scene", "action": "Taxi Action", "dialogue": "Taxi Dialogue",
                   "subscene": "Taxi Subscene", "caption": "Taxi Caption", "title_card": "Taxi Title Card", "end": "Taxi End"}
         gap = block.get("gap_before_pt")
@@ -294,6 +298,8 @@ def build(data, output, profile=PROFILE, replace=False):
                 doc.paragraphs[-1].paragraph_format.space_after = Pt(0)
             blank = doc.add_paragraph(style="Taxi Action")
             blank.paragraph_format.line_spacing = Pt(gap)
+            if kind in {"end", "dialogue"}:
+                blank.paragraph_format.keep_with_next = True
             gap = 0
         p = doc.add_paragraph(style=styles[kind])
         if kind == "caption" and block.get("emphasis", "strong") == "plain":
@@ -315,6 +321,7 @@ def build(data, output, profile=PROFILE, replace=False):
         else:
             put_parts(p, block, spacing=c["space_expansion_pt"])
         previous = kind
+        last_content = p
     if previous == "dialogue":
         doc.add_paragraph(style="Taxi Action")
     output.parent.mkdir(parents=True, exist_ok=True)
